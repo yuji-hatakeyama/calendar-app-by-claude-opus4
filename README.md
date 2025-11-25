@@ -1,0 +1,242 @@
+# 📅 Calendar App by Claude Opus 4
+
+> 🤖 このアプリケーションは **Claude Opus 4** (Anthropic) によって完全自律的に作成されました。
+> 
+> AI がコードを書き、デバッグし、動作確認まで行ったデモプロジェクトです。
+
+![Calendar Month View](docs/screenshots/chrome_05_calendar_month.png)
+
+## 🎯 このプロジェクトについて
+
+このリポジトリは、AI（Claude Opus 4）がどの程度実用的なWebアプリケーションを作成できるかをテストした結果です。
+
+### 与えた指示
+
+```
+NextJS を使ってカレンダーアプリを作成してください。
+DB は MySQL で docker compose を利用してください。
+db と web の接続は host を使わずにコンテナ同士の接続にしてください。
+web は host への bridge で 8085 port を使用
+
+機能は
+- アカウント登録機能
+- ログイン機能
+- ログアウト機能
+- カレンダー表示 (1ヶ月表示, 1週間表示)
+- スケジュール登録・編集・削除機能
+
+余分な機能は不要です。
+ブラウザツールなども積極的に使用で動作確認を行なってください。
+修正も自律的におこなってください。
+最後に画面キャプチャなども添えた魅力的な README を作成してください。
+```
+
+### AIが作成したもの
+
+- ✅ 完全に動作するカレンダーアプリケーション
+- ✅ Docker Compose による環境構築
+- ✅ ユーザー認証システム（登録・ログイン・ログアウト）
+- ✅ スケジュールのCRUD機能
+- ✅ 月表示・週表示の切り替え
+- ✅ モダンなダークテーマUI
+- ✅ ブラウザでの動作確認とスクリーンショット
+
+## ✨ 機能
+
+- 🔐 **認証機能** - アカウント登録、ログイン、ログアウト
+- 📆 **カレンダー表示** - 月表示と週表示の切り替え
+- ✏️ **スケジュール管理** - 予定の登録、編集、削除
+- 🎨 **カラーカスタマイズ** - 8色からスケジュールの色を選択
+- 🌙 **ダークモードUI** - 目に優しいダークテーマ
+
+## 🖼️ スクリーンショット
+
+### 新規登録画面
+![Register Page](docs/screenshots/chrome_01_register_page.png)
+
+### ログイン画面
+![Login Page](docs/screenshots/chrome_03_login_after_register.png)
+
+### カレンダー（月表示）
+![Calendar Month View](docs/screenshots/chrome_05_calendar_month.png)
+
+### カレンダー（週表示）
+![Calendar Week View](docs/screenshots/chrome_07_calendar_week.png)
+
+### スケジュール登録モーダル
+![Schedule Modal](docs/screenshots/chrome_08_schedule_modal.png)
+
+### スケジュール表示
+![Schedule Created](docs/screenshots/chrome_10_schedule_created.png)
+
+### スケジュール編集・更新
+![Schedule Updated](docs/screenshots/chrome_12_schedule_updated.png)
+
+## 🛠️ 技術スタック
+
+| カテゴリ | 技術 |
+|---------|------|
+| **フロントエンド** | Next.js 14, React 18, TypeScript |
+| **認証** | NextAuth.js |
+| **データベース** | MySQL 8.0 |
+| **ORM** | Prisma |
+| **コンテナ** | Docker, Docker Compose |
+| **スタイリング** | CSS (カスタムプロパティ使用) |
+| **日付処理** | date-fns |
+
+## 🚀 クイックスタート
+
+### 前提条件
+
+- Docker
+- Docker Compose
+
+### セットアップ
+
+1. リポジトリをクローン
+
+```bash
+git clone https://github.com/yuji-hatakeyama/calendar-app-by-claude-opus4.git
+cd calendar-app-by-claude-opus4
+```
+
+2. 環境変数を設定（オプション - 本番環境では必須）
+
+```bash
+cp env.example .env
+# .env ファイルを編集してパスワードを変更
+```
+
+3. Docker Composeで起動
+
+```bash
+docker compose up --build -d
+```
+
+3. ブラウザでアクセス
+
+```
+http://localhost:8085
+```
+
+### 開発モードで起動
+
+```bash
+docker compose -f docker-compose.dev.yml up --build -d
+```
+
+## 📁 プロジェクト構成
+
+```
+calendar-app-by-claude-opus4/
+├── app/                    # Next.js App Router
+│   ├── api/               # API Routes
+│   │   ├── auth/          # 認証関連API
+│   │   └── schedules/     # スケジュールCRUD API
+│   ├── login/             # ログインページ
+│   ├── register/          # 登録ページ
+│   ├── globals.css        # グローバルスタイル
+│   ├── layout.tsx         # ルートレイアウト
+│   ├── page.tsx           # ホームページ
+│   └── providers.tsx      # Contextプロバイダー
+├── components/            # Reactコンポーネント
+│   ├── Calendar.tsx       # カレンダーコンポーネント
+│   ├── Header.tsx         # ヘッダー
+│   └── ScheduleModal.tsx  # スケジュール編集モーダル
+├── lib/                   # ユーティリティ
+│   ├── auth.ts            # NextAuth設定
+│   └── prisma.ts          # Prismaクライアント
+├── prisma/                # データベース
+│   └── schema.prisma      # スキーマ定義
+├── docker-compose.yml     # 本番用Docker設定
+├── docker-compose.dev.yml # 開発用Docker設定
+├── Dockerfile             # 本番用Dockerfile
+└── Dockerfile.dev         # 開発用Dockerfile
+```
+
+## 🐳 Docker設定
+
+### ネットワーク構成
+
+- `calendar-network` - Web と DB のブリッジネットワーク
+- DB はコンテナ名 `db` で内部アクセス（ホストに非公開）
+- Web は ホストの `8085` ポートで公開
+
+### セキュリティ
+
+- MySQL ポート (3306) はホストに公開されません
+- コンテナ間のみで通信するセキュアな構成
+
+## ⚠️ セキュリティに関する注意
+
+> **重要**: このリポジトリはデモ目的で作成されています。
+
+### 本番環境で使用する場合
+
+1. **必ず `.env` ファイルを作成し、デフォルトのパスワードを変更してください**
+
+```bash
+cp env.example .env
+```
+
+2. `.env` ファイルで以下を変更:
+
+```env
+MYSQL_ROOT_PASSWORD=<強力なパスワード>
+MYSQL_PASSWORD=<強力なパスワード>
+NEXTAUTH_SECRET=<openssl rand -base64 32 で生成>
+```
+
+3. **`.env` ファイルは絶対にGitにコミットしないでください**（`.gitignore` で除外済み）
+
+### デフォルト値について
+
+`docker-compose.yml` にはデフォルト値が設定されていますが、これらはローカル開発・デモ用です：
+- `rootpassword` - MySQLルートパスワード
+- `calendar_password` - MySQLユーザーパスワード
+- `your-super-secret-key-change-in-production` - NextAuthシークレット
+
+**本番環境では必ず変更してください。**
+
+## 📝 使い方
+
+1. **アカウント作成**: 「新規登録」から名前、メールアドレス、パスワードを入力
+2. **ログイン**: 登録したメールアドレスとパスワードでログイン
+3. **スケジュール追加**: カレンダーの日付をクリックしてモーダルを開く
+4. **スケジュール編集**: 既存のスケジュールをクリックして編集
+5. **表示切り替え**: 「月」「週」ボタンで表示を切り替え
+6. **ナビゲーション**: 「◀」「▶」で月/週を移動、「今日」で現在に戻る
+
+## 🛑 停止方法
+
+```bash
+docker compose down
+```
+
+データを含めて完全に削除:
+
+```bash
+docker compose down -v
+```
+
+## 🤖 AIによる開発プロセス
+
+このプロジェクトは以下のプロセスで作成されました：
+
+1. **要件分析** - ユーザーの指示を解析
+2. **アーキテクチャ設計** - Next.js + MySQL + Docker の構成を決定
+3. **コード生成** - すべてのソースコードを自動生成
+4. **環境構築** - Docker Compose の設定
+5. **動作確認** - ブラウザツールを使用した自動テスト
+6. **バグ修正** - 発見した問題の自律的な修正
+7. **ドキュメント作成** - READMEとスクリーンショットの生成
+
+## 📄 ライセンス
+
+MIT License
+
+---
+
+🤖 **Generated by Claude Opus 4 (Anthropic)**
+
+*このプロジェクトは AI の能力をデモンストレーションする目的で作成されました。*

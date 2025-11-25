@@ -1,0 +1,46 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: calendar-db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-calendar_db}
+      MYSQL_USER: ${MYSQL_USER:-calendar_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-calendar_password}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - calendar-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: calendar-web
+    ports:
+      - "8085:3000"
+    environment:
+      DATABASE_URL: mysql://${MYSQL_USER:-calendar_user}:${MYSQL_PASSWORD:-calendar_password}@db:3306/${MYSQL_DATABASE:-calendar_db}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:-your-super-secret-key-change-in-production}
+      NEXTAUTH_URL: ${NEXTAUTH_URL:-http://localhost:8085}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - calendar-network
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+
+networks:
+  calendar-network:
+    driver: bridge
+
+volumes:
+  mysql_data:
